@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to Train Today • The Mat Logic</title>
+  <meta name="description" content="A calm training decision oracle for BJJ athletes. Answer a few questions. Get a clear session plan." />
+  <style>
+    :root{
+      --bg:#0b0c10;
+      --card:#10131a;
+      --card2:#0e1117;
+      --text:#e8edf2;
+      --muted:#aab4bf;
+      --line:#222836;
+      --accent:#8ee6c1;
+      --warn:#ffd58a;
+      --bad:#ff8aa3;
+      --good:#9bd6ff;
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --r: 18px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(142,230,193,.07), transparent 55%),
+                  radial-gradient(900px 700px at 90% 20%, rgba(155,214,255,.06), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      display:flex;
+      align-items:stretch;
+      justify-content:center;
+    }
+
+    .wrap{
+      width:min(980px, 100%);
+      padding: 18px 14px 28px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    header{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 10px 0; }
+    .brand{ display:flex; align-items:center; gap:10px; user-select:none; }
+
+    .logo{
+      width:34px; height:34px; border-radius:12px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(170,255,210,.35), transparent 55%),
+        radial-gradient(circle at 70% 70%, rgba(255,255,255,.18), transparent 55%),
+        linear-gradient(145deg, #141418, #0e0e11);
+      box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 14px 30px rgba(0,0,0,.55);
+      position:relative; overflow:hidden;
+      flex: 0 0 auto;
+    }
+
+    .logo:before{
+      content:"";
+      position:absolute; inset:-40%;
+      background: conic-gradient(from 180deg,
+        rgba(170,255,210,0),
+        rgba(170,255,210,.22),
+        rgba(255,255,255,.10),
+        rgba(170,255,210,0)
+      );
+      filter: blur(1px);
+      animation: spin 9s linear infinite;
+      opacity:.8;
+      pointer-events:none;
+    }
+
+    .logo:after{
+      content:"";
+      position:absolute;
+      inset:8px;
+      border-radius:8px;
+      background:
+        linear-gradient(90deg, transparent 48%, rgba(236,236,242,.55) 49%, rgba(236,236,242,.55) 51%, transparent 52%),
+        linear-gradient(0deg,  transparent 48%, rgba(236,236,242,.55) 49%, rgba(236,236,242,.55) 51%, transparent 52%);
+      opacity:.75;
+      pointer-events:none;
+    }
+
+    @keyframes spin{ to{ transform: rotate(360deg); } }
+
+    .brand h1{ margin:0; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color: rgba(236,236,242,.92); }
+
+    .pillbar{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    .chip{
+      font-size:12px;
+      color: rgba(236,236,242,.86);
+      border:1px solid rgba(255,255,255,.09);
+      background: rgba(22,22,29,.62);
+      backdrop-filter: blur(10px);
+      padding:8px 10px;
+      border-radius:999px;
+      cursor:pointer;
+      transition: transform .12s ease, border-color .12s ease, filter .12s ease;
+      min-height: 40px;
+      white-space:nowrap;
+      user-select:none;
+    }
+    .chip:hover{ transform: translateY(-1px); border-color: rgba(255,255,255,.16); filter: brightness(1.08); }
+    .chip:active{ transform: translateY(0px); }
+
+    main{ display:flex; flex-direction:column; gap:14px; }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border:1px solid var(--line);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .screen{ display:none; }
+    .screen.active{ display:block; }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.14);
+      width: fit-content;
+      background: rgba(0,0,0,.20);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .hero{ display:flex; flex-direction:column; gap:6px; }
+    .hero h1{ margin:0; letter-spacing:.2px; font-size: 42px; line-height:1.05; font-weight:700; }
+    .hero p{ margin:0; color:var(--muted); font-size: 14px; line-height:1.5; max-width: 70ch; }
+
+    .sep{ height:1px; background: var(--line); margin: 12px 0; }
+
+    .title{ margin:0 0 8px; font-size: 18px; }
+    .sub{ margin:0 0 14px; color:var(--muted); font-size: 14px; line-height:1.5; }
+
+    .grid{ display:grid; gap:12px; }
+    .row2{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    @media (max-width: 560px){ .row2{ grid-template-columns: 1fr; } }
+
+    label{ display:block; font-size: 12px; color: var(--muted); margin-bottom:6px; letter-spacing:.3px; }
+
+    select, input[type="number"], input[type="text"], textarea{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.25);
+      color: var(--text);
+      outline:none;
+      font-size: 14px;
+    }
+    textarea{ min-height: 90px; resize: vertical; }
+    select:focus, input:focus, textarea:focus{ border-color: rgba(142,230,193,.55); }
+
+    .btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top: 6px; }
+    button{
+      cursor:pointer;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      min-height: 46px;
+    }
+    button.primary{ border-color: rgba(142,230,193,.45); background: rgba(142,230,193,.10); }
+    button:hover{ filter: brightness(1.08); }
+    button:active{ transform: translateY(1px); }
+
+    .note{
+      padding: 12px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .note strong{ color: var(--text); }
+
+    .tag{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      color: rgba(232,237,242,.78);
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(13,13,16,.6);
+      width: fit-content;
+    }
+
+    .verdict{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .verdict h2{
+      margin: 6px 0 0;
+      font-size: 38px;
+      letter-spacing: .8px;
+    }
+    .verdict h2.good{ color: var(--good); }
+    .verdict h2.warn{ color: var(--warn); }
+    .verdict h2.bad{ color: var(--bad); }
+
+    .wisdom{
+      padding: 12px 12px;
+      border-left: 3px solid rgba(142,230,193,.55);
+      background: rgba(142,230,193,.06);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .tiny{ font-size: 12px; color: var(--muted); margin: 0; }
+
+    /* Premium How modal */
+    .modalOverlay{ position:fixed; inset:0; background:rgba(0,0,0,.62); display:none; align-items:center; justify-content:center; z-index:9999; padding: 18px 14px; }
+    .modalOverlay.open{ display:flex; }
+    .modalCard{ width:min(560px, 100%); }
+    .modalTop{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .iconBtn{ border:1px solid var(--line); background: rgba(255,255,255,.03); color: var(--muted); padding:10px 12px; border-radius: 12px; min-height: 40px; cursor:pointer; }
+    .iconBtn:hover{ filter: brightness(1.08); }
+    .kicker{ font-size:12px; color: var(--muted); margin: 0 0 6px; letter-spacing:.14em; text-transform:uppercase; }
+    .modalList{ margin:10px 0 0 18px; padding:0; color: rgba(232,237,242,.92); }
+    .modalList li{ margin: 8px 0; line-height:1.5; }
+    .modalFooter{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+
+    @media (max-width: 520px){
+      .hero h1{ font-size: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- HOW MODAL -->
+    <div id="howModal" class="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="howTitle" aria-hidden="true">
+      <div class="card modalCard">
+        <div class="modalTop">
+          <div>
+            <p class="kicker">THE MAT LOGIC</p>
+            <h2 class="title" id="howTitle" style="margin:0 0 6px;">How this works</h2>
+            <p class="sub" style="margin:0;">Answer honestly based on right now. Get a session plan that protects tomorrow.</p>
+          </div>
+          <button class="iconBtn" id="closeHowX" type="button" aria-label="Close">✕</button>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="note">
+          <ol class="modalList">
+            <li><strong>Check in</strong> on sleep, body, stress, and intent.</li>
+            <li><strong>Get a verdict</strong>: Roll, Drill Only, Mobility/Study, or Rest.</li>
+            <li><strong>Follow the plan</strong>: one focus + one constraint so you don’t drift into chaos.</li>
+          </ol>
+        </div>
+
+        <div class="note" style="margin-top:12px;">
+          Self-check only. Not medical advice.
+        </div>
+
+        <div class="modalFooter">
+          <button class="primary" id="closeHow" type="button">Got it</button>
+        </div>
+      </div>
+    </div>
+
+    <header>
+      <div class="brand" aria-label="The Mat Logic">
+        <div class="logo" aria-hidden="true"></div>
+        <h1>The Mat Logic</h1>
+      </div>
+      <div class="pillbar">
+        <button class="chip" id="btnHow" type="button">How</button>
+        <button class="chip" id="btnReset" type="button">Reset</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- SCREEN: WELCOME -->
+      <section class="card screen active" id="screenWelcome" aria-labelledby="welcomeTitle">
+        <div class="badge"><span style="opacity:.9;">🥋</span><span>TRAINING DECISION</span></div>
+        <div class="hero" style="margin-top:10px;">
+          <h1 id="welcomeTitle">How to Train Today</h1>
+          <p>A calm decision oracle for BJJ athletes. Six questions. One plan.</p>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="note" style="border-radius: 18px;">
+          <strong>Use this when:</strong><br/>
+          You feel uncertain, tired, hyped, beat up, or pulled in three directions.
+        </div>
+
+        <div class="btns" style="margin-top:14px; justify-content:center;">
+          <button class="primary" id="startBtn" style="min-width: 320px;">Start</button>
+        </div>
+
+        <p class="tiny" style="margin-top:12px;">This is a decision aid, not medical advice. If you’re injured, get professional advice.</p>
+      </section>
+
+      <!-- SCREEN: CHECK-IN -->
+      <section class="card screen" id="screenCheckin" aria-labelledby="checkinTitle">
+        <h2 class="title" id="checkinTitle">Quick check-in</h2>
+        <p class="sub">Answer like you’re talking to a coach who won’t reward hero stories.</p>
+
+        <div class="grid">
+          <div class="row2">
+            <div>
+              <label for="sleep">Sleep last night</label>
+              <select id="sleep">
+                <option value="good">Good (7+ hrs)</option>
+                <option value="ok" selected>OK (5–7 hrs)</option>
+                <option value="low">Low (&lt;5 hrs)</option>
+              </select>
+            </div>
+            <div>
+              <label for="body">Body status</label>
+              <select id="body">
+                <option value="fresh">Fresh</option>
+                <option value="sore" selected>Sore</option>
+                <option value="beat">Beat up</option>
+                <option value="injured">Injured</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label for="stress">Outside stress</label>
+              <select id="stress">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            <div>
+              <label for="lastIntensity">Last session intensity</label>
+              <select id="lastIntensity">
+                <option value="light">Light</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label for="comp">Competition soon?</label>
+              <select id="comp">
+                <option value="no" selected>No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+            <div>
+              <label for="intent">Today’s intent</label>
+              <select id="intent">
+                <option value="show" selected>Just show up</option>
+                <option value="improve">Improve something</option>
+                <option value="rounds">Get rounds</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label for="coachMode">Coach mode</label>
+              <select id="coachMode">
+                <option value="calm" selected>Calm</option>
+                <option value="direct">Direct</option>
+                <option value="blunt">Blunt</option>
+              </select>
+            </div>
+            <div>
+              <label for="sessionType">Session type</label>
+              <select id="sessionType">
+                <option value="class" selected>Class</option>
+                <option value="open">Open mat</option>
+                <option value="comp">Competition training</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btns">
+            <button class="primary" id="decideBtn" type="button">Decide</button>
+            <button id="backBtn" type="button">Back</button>
+          </div>
+
+          <div class="note" id="microTip">
+            <strong>Micro tip</strong><br/>
+            If you’re unsure between two answers, pick the more conservative one.
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN: RESULT -->
+      <section class="card screen" id="screenResult" aria-labelledby="resultTitle">
+        <div class="verdict">
+          <div class="badge" id="contextLine"><span style="opacity:.9;">🧠</span><span id="contextText">Reading your situation…</span></div>
+          <div class="tag" id="matLogic">THE MAT LOGIC</div>
+          <h2 id="resultTitle">ROLL</h2>
+          <p id="explain" style="margin:0; line-height:1.6; color: rgba(232,237,242,.92);"></p>
+
+          <div class="wisdom" id="planBox"></div>
+
+          <div class="row2">
+            <div class="note" id="focusBox"></div>
+            <div class="note" id="constraintBox"></div>
+          </div>
+
+          <div class="note" id="egoBox"></div>
+          <div class="note" id="safetyBox" style="display:none;"></div>
+
+          <div class="btns">
+            <button class="primary" id="againBtn" type="button">Check again</button>
+            <button id="sameBtn" type="button" title="Run again with the same inputs.">Same inputs, new line</button>
+          </div>
+
+          <button id="resetBtn" class="chip" type="button" style="width:fit-content;">Reset inputs</button>
+          <p class="tiny" style="margin-top:10px;">The Mat Logic • How to Train Today</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ------------------------------------------------------------
+    // The Mat Logic • How to Train Today
+    // Single file. No dependencies. Optional localStorage for last inputs.
+    // ------------------------------------------------------------
+
+    const $ = (id) => document.getElementById(id);
+
+    const screens = {
+      welcome: $("screenWelcome"),
+      checkin: $("screenCheckin"),
+      result: $("screenResult"),
+    };
+
+    const els = {
+      sleep: $("sleep"),
+      body: $("body"),
+      stress: $("stress"),
+      lastIntensity: $("lastIntensity"),
+      comp: $("comp"),
+      intent: $("intent"),
+      coachMode: $("coachMode"),
+      sessionType: $("sessionType"),
+
+      contextText: $("contextText"),
+      matLogic: $("matLogic"),
+      resultTitle: $("resultTitle"),
+      explain: $("explain"),
+      planBox: $("planBox"),
+      focusBox: $("focusBox"),
+      constraintBox: $("constraintBox"),
+      egoBox: $("egoBox"),
+      safetyBox: $("safetyBox"),
+
+      btnHow: $("btnHow"),
+      btnResetTop: $("btnReset"),
+      howModal: $("howModal"),
+      closeHow: $("closeHow"),
+      closeHowX: $("closeHowX"),
+    };
+
+    const STORAGE_KEY = "ml_train_today_v1";
+
+    function show(name){
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      screens[name].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // How modal
+    function openHow(){
+      if(!els.howModal) return;
+      els.howModal.classList.add("open");
+      els.howModal.setAttribute("aria-hidden","false");
+      document.body.style.overflow = "hidden";
+    }
+    function closeHow(){
+      if(!els.howModal) return;
+      els.howModal.classList.remove("open");
+      els.howModal.setAttribute("aria-hidden","true");
+      document.body.style.overflow = "";
+    }
+    if(els.btnHow) els.btnHow.addEventListener("click", openHow);
+    if(els.closeHow) els.closeHow.addEventListener("click", closeHow);
+    if(els.closeHowX) els.closeHowX.addEventListener("click", closeHow);
+    if(els.howModal){
+      els.howModal.addEventListener("click", (e) => { if(e.target === els.howModal) closeHow(); });
+    }
+    document.addEventListener("keydown", (e) => {
+      if(e.key === "Escape" && els.howModal && els.howModal.classList.contains("open")) closeHow();
+    });
+
+    function readInputs(){
+      return {
+        sleep: els.sleep.value,
+        body: els.body.value,
+        stress: els.stress.value,
+        lastIntensity: els.lastIntensity.value,
+        comp: els.comp.value,
+        intent: els.intent.value,
+        coachMode: els.coachMode.value,
+        sessionType: els.sessionType.value,
+      };
+    }
+
+    function applyInputs(d){
+      if(!d) return;
+      if(d.sleep) els.sleep.value = d.sleep;
+      if(d.body) els.body.value = d.body;
+      if(d.stress) els.stress.value = d.stress;
+      if(d.lastIntensity) els.lastIntensity.value = d.lastIntensity;
+      if(d.comp) els.comp.value = d.comp;
+      if(d.intent) els.intent.value = d.intent;
+      if(d.coachMode) els.coachMode.value = d.coachMode;
+      if(d.sessionType) els.sessionType.value = d.sessionType;
+    }
+
+    function saveInputs(d){
+      try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch(e) {}
+    }
+
+    function loadInputs(){
+      try{ return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch(e){ return null; }
+    }
+
+    function resetInputs(){
+      try{ localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+      // defaults
+      els.sleep.value = "ok";
+      els.body.value = "sore";
+      els.stress.value = "medium";
+      els.lastIntensity.value = "medium";
+      els.comp.value = "no";
+      els.intent.value = "show";
+      els.coachMode.value = "calm";
+      els.sessionType.value = "class";
+    }
+
+    function pick(arr){
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function score(i){
+      // risk: higher means more likely to rest
+      // fuel: higher means more likely to roll
+      let risk = 0;
+      let fuel = 0;
+
+      if(i.sleep === "good") fuel += 2;
+      if(i.sleep === "ok") { fuel += 1; risk += 1; }
+      if(i.sleep === "low") { risk += 3; fuel -= 1; }
+
+      if(i.body === "fresh") fuel += 2;
+      if(i.body === "sore") { fuel += 1; risk += 1; }
+      if(i.body === "beat") { risk += 3; }
+      if(i.body === "injured") { risk += 6; }
+
+      if(i.stress === "low") fuel += 1;
+      if(i.stress === "medium") risk += 1;
+      if(i.stress === "high") risk += 2;
+
+      if(i.lastIntensity === "light") fuel += 1;
+      if(i.lastIntensity === "medium") risk += 0.5;
+      if(i.lastIntensity === "hard") risk += 1.5;
+
+      if(i.comp === "yes") fuel += 1;
+
+      if(i.intent === "rounds") fuel += 1;
+      if(i.intent === "show") risk += 1;
+
+      if(i.sessionType === "open") risk += 0.5;
+      if(i.sessionType === "comp") risk += 1;
+
+      return { risk, fuel };
+    }
+
+    function decide(i){
+      const mode = i.coachMode || "calm";
+      const { risk, fuel } = score(i);
+
+      // verdicts: ROLL / DRILL ONLY / MOBILITY / STUDY / REST
+      let verdict = "ROLL";
+
+      if(i.body === "injured") verdict = "REST";
+      else if(risk >= 6) verdict = "REST";
+      else if(risk >= 4) verdict = "MOBILITY / STUDY";
+      else if(risk >= 3 && fuel <= 4) verdict = "DRILL ONLY";
+      else if(i.sleep === "low" && verdict === "ROLL") verdict = "DRILL ONLY";
+      else if(i.body === "beat" && (verdict === "ROLL" || verdict === "DRILL ONLY")) verdict = "MOBILITY / STUDY";
+
+      // tiny competition soften
+      if(i.comp === "yes" && verdict === "REST" && i.body !== "injured" && i.body !== "beat" && i.sleep !== "low" && risk === 6){
+        verdict = "MOBILITY / STUDY";
+      }
+
+      const because = [];
+      if(i.body === "injured") because.push("you marked yourself as injured");
+      else if(i.body === "beat") because.push("your body report is ‘beat up’");
+      else if(i.body === "sore") because.push("you’re carrying soreness");
+      else because.push("your body feels usable");
+
+      if(i.sleep === "low") because.push("sleep was short");
+      else if(i.sleep === "ok") because.push("sleep was only okay");
+
+      if(i.stress === "high") because.push("outside stress is high");
+
+      const opener = because.length >= 2 ? `Because ${because[0]} and ${because[1]}, here’s the call.` : `Because ${because[0]}, here’s the call.`;
+
+      // Focus + constraint suggestions
+      const focusPools = {
+        "ROLL": ["Clean entries", "Guard passing timing", "Finishing details", "Positional sparring with intent", "Breathing under pressure"],
+        "DRILL ONLY": ["One position, 10 reps", "Grip sequences", "Guard retention frames", "Escapes at 60%", "Transitions without speed"],
+        "MOBILITY / STUDY": ["Hip + spine mobility", "Study one position", "Shadow movement", "Breathing + range", "Walk and reset"],
+        "REST": ["Sleep window", "Hydration", "Short walk", "Light mobility", "Tissue recovery"],
+      };
+
+      const constraintPools = {
+        "ROLL": ["No ego rounds", "Tap early on neck/shoulder", "Don’t chase subs from bad angles", "Leave one round in the bank", "Avoid death grips"],
+        "DRILL ONLY": ["No hard rounds", "No last-minute wars", "Keep it playful", "Stop when form breaks", "Choose safe partners"],
+        "MOBILITY / STUDY": ["No rolling", "No intensity spikes", "Keep it nasal breathing", "Stop before fatigue", "Avoid ‘testing’"],
+        "REST": ["Don’t bargain with yourself", "No ‘just one round’", "No compensations", "Protect the injury", "Commit to recovery"],
+      };
+
+      const plans = {
+        "ROLL": "Plan: 2–4 rounds max. Start technical. Add intensity only if you still feel clean after round one.",
+        "DRILL ONLY": "Plan: 10 clean reps each side + 2 positional rounds at 60%. Leave before it turns into proving.",
+        "MOBILITY / STUDY": "Plan: 10 minutes mobility + 10 minutes study. You’re training the habit, not the fight.",
+        "REST": "Plan: Walk, hydrate, and get to bed earlier. Recovery is the session today.",
+      };
+
+      const closersByMode = {
+        calm: {
+          "ROLL": ["Roll with intent, not drama.", "Be technical, tap early, and leave proud.", "Train hard. Tap faster."],
+          "DRILL ONLY": ["Clean drilling now buys you years later.", "Flow is still training.", "Skill ages better than grit."],
+          "MOBILITY / STUDY": ["Tune the engine. Don’t redline it.", "Sometimes you train by not training.", "Keep the habit. Reduce the cost."],
+          "REST": ["Longevity beats hero stories.", "The mats will wait.", "Skipping today beats rehabbing tomorrow."],
+        },
+        direct: {
+          "ROLL": ["Roll. Keep it technical.", "Tap early.", "Don’t chase wars."],
+          "DRILL ONLY": ["Drill only. No hard rounds.", "Positions and reps. That’s it.", "Keep it clean."],
+          "MOBILITY / STUDY": ["Active recovery only.", "Move well. Learn one thing.", "Save your body."],
+          "REST": ["Rest. Come back better.", "Recovery is mandatory.", "No training today."],
+        },
+        blunt: {
+          "ROLL": ["Train. Tap.", "Don’t get stupid.", "Roll. Don’t be reckless."],
+          "DRILL ONLY": ["Reps, not battles.", "No hero rounds.", "Controlled or go home."],
+          "MOBILITY / STUDY": ["Light day. Don’t negotiate.", "Move and learn. Skip the grind.", "Stop early."],
+          "REST": ["Rest. Period.", "Today is not the day.", "Sit it out. Live to roll."],
+        }
+      };
+
+      const focus = pick(focusPools[verdict]);
+      const constraint = pick(constraintPools[verdict]);
+
+      const safetyNeeded = (i.sleep === "low" || i.body === "beat" || i.body === "injured" || i.stress === "high");
+      const safety = safetyNeeded ? "If anything feels sharp, weird, or unstable, stop immediately. Pick the long game." : "";
+
+      const modePack = closersByMode[mode] || closersByMode.calm;
+      const closeLine = pick(modePack[verdict]);
+
+      const context = `${(i.sessionType === "open" ? "Open mat" : i.sessionType === "comp" ? "Comp training" : "Class")} • ${i.intent === "rounds" ? "Rounds" : i.intent === "improve" ? "Improve" : "Show up"}`;
+
+      return {
+        verdict,
+        opener,
+        closeLine,
+        plan: plans[verdict],
+        focus,
+        constraint,
+        ego: pick(["Win the warm-up, not the room.", "Ego doesn’t rehab joints.", "Reps compound. Wars depreciate.", "Leave one round in the bank."]),
+        safety,
+        context,
+        risk,
+        fuel,
+      };
+    }
+
+    function render(res, inputs){
+      els.contextText.textContent = res.context;
+      els.matLogic.textContent = `THE MAT LOGIC · Sleep ${inputs.sleep.toUpperCase()} · Body ${inputs.body.toUpperCase()} · Stress ${inputs.stress.toUpperCase()}`;
+
+      els.resultTitle.textContent = res.verdict;
+      els.resultTitle.classList.remove("good","warn","bad");
+      if(res.verdict === "ROLL") els.resultTitle.classList.add("good");
+      else if(res.verdict === "REST") els.resultTitle.classList.add("bad");
+      else els.resultTitle.classList.add("warn");
+
+      els.explain.textContent = `${res.opener} ${res.closeLine}`;
+      els.planBox.textContent = res.plan;
+      els.focusBox.innerHTML = `<strong>Focus</strong><br/>${res.focus}`;
+      els.constraintBox.innerHTML = `<strong>Constraint</strong><br/>${res.constraint}`;
+      els.egoBox.innerHTML = `<strong>Ego check</strong><br/>${res.ego}`;
+
+      if(res.safety){
+        els.safetyBox.style.display = "block";
+        els.safetyBox.innerHTML = `<strong>Safety</strong><br/>${res.safety}`;
+      } else {
+        els.safetyBox.style.display = "none";
+        els.safetyBox.innerHTML = "";
+      }
+    }
+
+    // Events
+    $("startBtn").addEventListener("click", () => show("checkin"));
+    $("backBtn").addEventListener("click", () => show("welcome"));
+
+    function run(){
+      const inputs = readInputs();
+      saveInputs(inputs);
+      const res = decide(inputs);
+      render(res, inputs);
+      show("result");
+    }
+
+    $("decideBtn").addEventListener("click", run);
+    $("againBtn").addEventListener("click", () => show("checkin"));
+    $("sameBtn").addEventListener("click", run);
+
+    $("resetBtn").addEventListener("click", () => {
+      resetInputs();
+      show("welcome");
+    });
+
+    if(els.btnResetTop){
+      els.btnResetTop.addEventListener("click", () => {
+        resetInputs();
+        show("welcome");
+      });
+    }
+
+    // Tests
+    function runTests(){
+      const must = [
+        "screenWelcome","screenCheckin","screenResult",
+        "startBtn","decideBtn","againBtn","sameBtn","backBtn","resetBtn",
+        "sleep","body","stress","lastIntensity","comp","intent","coachMode","sessionType",
+        "contextText","matLogic","resultTitle","explain","planBox","focusBox","constraintBox","egoBox","safetyBox",
+        "btnHow","btnReset","howModal","closeHow","closeHowX"
+      ];
+      const missing = must.filter(id => !document.getElementById(id));
+      console.assert(missing.length === 0, "Missing required elements:", missing);
+      console.assert(typeof decide === "function", "decide() missing");
+    }
+
+    // Init
+    (function init(){
+      const saved = loadInputs();
+      applyInputs(saved);
+      runTests();
+    })();
+  </script>
+</body>
+</html>
